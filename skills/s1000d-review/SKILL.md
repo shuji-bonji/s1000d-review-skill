@@ -76,6 +76,8 @@ CSDB の中でレビューは comment DM で回る。この Skill は DM を書�
 - `brSeverityLevel`（`brsl01`〜`brsl99`）は解釈せず、値をそのまま添える
 - **`schema.state` が `invalid` のとき**は、BREX の指摘が誤って出たり隠れたりする。BREX の指摘に「XSD 違反があるため参考」と添える
 - `schema-not-found` は「XSD を見つけられなかった」で、合格ではない。`list_schemas` で原因を調べ、`specDir` の設定を伝える
+- **`schema.missingIssue` があるとき**（例: `{ "needed": "4.0", "found": ["7"] }`。verify 0.13.0・reader 0.19.0 以降）は、文書の版（`needed`）の XSD が無く、XSD 検証を行っていない。MCP は別の版の XSD では検証しない（Issue 4.0 の文書が Issue 7 の XSD に通っても、Issue 4.0 に沿っていることは分からない）。**レビューを止め**、文書の版・見つかった XSD の版・足りない版を利用者に伝える。応答の `_notes` の先頭の文に、配布物を置くまでの操作がある。そのまま伝える: [S1000D Downloads](https://users.s1000d.org/) で `needed` の版の配布物を入手する → 「XML Schema Package」の zip を `S1000D_SPEC_DIR` の下に展開する（複数の版を並べて置ける） → verify の `list_schemas` で確かめる。配布物は、この Skill では入手しない（利用条件により再配布できない。入手するのは利用者）。`validate_schema` の `issue` に別の版を渡して通ったことにしない。利用者が置いたら `list_schemas` で確かめ、Phase 2 からやり直す。利用者が「XSD の観点なしで続ける」と言ったときだけ先へ進み、観点 A の XSD は「未検証（Issue <needed> の XSD なし）」と書く
+- `schema.issueNotCompared` があるときは、文書の版と XSD の版を比べられないまま検証している。報告の XSD の欄にそう書く
 - `references.state` が `unresolved` でも、理由が `no-csdb` なら Phase 0 の `csdbDirs` の問題。指摘にしない
 - 仕様書そのものへの `dmRef`（モデル識別コード `S1000D`）は、既定で一覧に出ない。エラーではない
 - 修正の案は、`confidence: exact` なら候補 1 件を「案」として示す。`several` は候補を並べる。`none` と `valueForm` が `range` / `pattern` の候補は、利用者に値を聞く案内にする。この Skill は修正を適用しない（適用は s1000d-publish の `apply_fixes`）
@@ -123,7 +125,7 @@ CSDB の中でレビューは comment DM で回る。この Skill は DM を書�
 2. `originator.address` の `city` と `country`、`senderIdent`（5 文字）、`modelIdentCode`、`securityClassification`、`language` は省略できない。分からなければ聞く
 3. 対象の DM 1 件につき comment DM 1 件。選ばれた指摘を `paragraphs` に 1 件ずつ入れる
 4. まず `write: false` で呼び、`xml` の要点（`commentCode`、`fileName`、`paragraphs`）と `verification` を利用者に見せる
-5. 利用者が確認したら `write: true`。書き込み先は `csdbDirs` の先頭のフォルダー。`writeSkipped`（`no-csdb-dir`、`write-conflict`、`schema-invalid`）が返ったら、理由を伝えて止まる。`overwrite` と `allowInvalid` は、利用者が明示したときだけ使う
+5. 利用者が確認したら `write: true`。書き込み先は `csdbDirs` の先頭のフォルダー。`writeSkipped`（`no-csdb-dir`、`write-conflict`、`schema-invalid`、`schema-issue-mismatch`）が返ったら、理由を伝えて止まる。`schema-issue-mismatch` は、comment DM の版の XSD が無く検証できていないときで、`allowInvalid` でも書けない（writer 0.14.0 以降）。足りない版を伝える。`overwrite` と `allowInvalid` は、利用者が明示したときだけ使う
 6. 書いた comment DM を reader・verify で確かめるときは、reader 0.7.1・verify 0.6.1 以降なら、起動した後に書いたファイルも次の呼び出しから見える。それより古い版は、書いた直後の comment DM が見つからないことがある。その場合は reader・verify を起動し直す
 
 ### Phase 7 — Review Report
@@ -149,6 +151,7 @@ flowchart LR
 | 場面 | 判断 |
 |---|---|
 | `suggest_fixes` の `fixes[]` がすべて `no-csdb`（`No CSDB folders were given to search`）で `confidence: none` | DM の指摘ではない。`csdbDirs` が渡っていない。Phase 0 に戻って聞く。聞けなければ参照は「未実施」と書き、指摘の件数に数えない |
+| `schema.state` が `schema-not-found` で、`schema.missingIssue` がある | 文書の版の XSD が無い。レビューを止め、足りない版と配布物を置くまでの操作を伝える（Phase 2 の「扱い」） |
 | `schema.state` が `valid`、`brex.state` が `passed`、指摘が 0 件 | 「機械で判定できる範囲に指摘なし」と書く。「問題なし」「準拠」とは書かない。観点 B と C は別に行う |
 | `brex.manualChecks` の件数が 0 でない | 観点 B を行う。件数だけ書いて終わらない（brex-mcp が無いときを除く） |
 | 手動確認の取り決めが、承認の手続きや CSDB 全体の運用についてのもの（本文に現れない） | 「本文からは判断できない（人が確認）」と書く。DM の欠陥として指摘しない |

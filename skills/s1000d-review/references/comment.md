@@ -76,5 +76,5 @@ SKILL.md の Phase 6 で読む。`s1000d-writer-mcp` の `create_comment` の入
 | `fileName` / `commentCode` | 作られる名前。`COM-….XML` の規則は仕様書で確認されていない推定（`_notes` に書いてある）。報告でも「推定の名前」と書く |
 | `verification` | comment.xsd と BREX の検証状態。`valid` / `passed` をそのまま準拠と書かない |
 | `fixes[]` | 残った修正。comment DM の `references` が `no-csdb` で未解決のときは、`csdbDirs` の渡し忘れ |
-| `written` / `writeSkipped` | 書いたファイル／書かなかった理由（`no-csdb-dir`、`write-conflict`、`schema-invalid`） |
+| `written` / `writeSkipped` | 書いたファイル／書かなかった理由（`no-csdb-dir`、`write-conflict`、`schema-invalid`、`schema-issue-mismatch`） |
 | `error.code: "input-error"` | `path` の箇所の入力が誤り。直して呼び直す（例: `/originator/address`） |

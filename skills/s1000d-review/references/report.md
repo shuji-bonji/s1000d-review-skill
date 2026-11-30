@@ -18,7 +18,7 @@ SKILL.md の Phase 7 で使う。複数の DM をレビューしたときは、�
 
 | 工程 | 状態 | 備考 |
 |---|---|---|
-| XSD | <valid / invalid / schema-not-found / not-run> | <schema-not-found は「未検証」> |
+| XSD | <valid / invalid / schema-not-found / not-run> | <schema-not-found は「未検証」。`schema.missingIssue` があれば「Issue <needed> の XSD なし（見つかったのは Issue <found>）」と足りない版を書く> |
 | BREX | <passed / violations / incomplete / not-run> | <manualChecks の件数> |
 | 参照 | <resolved / unresolved / not-run> | <no-csdb の理由なら「CSDB のフォルダー未指定のため未実施」> |
 | 適用性 | <checked: true / false> | <product を渡したか> |

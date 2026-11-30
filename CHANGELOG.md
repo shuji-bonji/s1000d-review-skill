@@ -2,6 +2,13 @@
 
 このファイルは [Keep a Changelog](https://keepachangelog.com/ja/1.1.0/) の形式に従います。
 
+## [0.1.3] - 2026-11-30
+
+### 追加
+
+- **文書の版の XSD が無いとき（`verification.schema.missingIssue`）の扱い。** s1000d-writer-mcp 0.14.0・s1000d-verify-mcp 0.13.0・s1000d-reader-mcp 0.19.0 以降は、文書の版と違う版の XSD しか無いときに、別の版の XSD では検証せず、`schema-not-found` と足りない版（例: `{ "needed": "4.0", "found": ["7"] }`）を返します（[shuji-bonji/s1000d-stack#33](https://github.com/shuji-bonji/s1000d-stack/issues/33)）。comment DM も、その版の XSD が無ければ writer は書きません（`schema-issue-mismatch`）。このとき作業を止め、文書の版・見つかった XSD の版・足りない版と、配布物を入手して `S1000D_SPEC_DIR` の下に置くまでの操作を利用者に伝えます。`allowInvalid` や別の版の指定で、通ったことにはしません。
+- 報告の XSD の欄に、足りない版を書きます。`schema.issueNotCompared`（版を比べられないまま検証した）があるときも、そう書きます。
+
 ## [0.1.2] - 2026-11-24
 
 ### 変更
