@@ -124,9 +124,10 @@ CSDB の中でレビューは comment DM で回る。この Skill は DM を書�
 1. `commentType`・`commentPriorityCode` は、プロジェクトの決まりで選ぶ。決まりが無ければ利用者に聞く。サーバーも Skill も意味を付けない
 2. `originator.address` の `city` と `country`、`senderIdent`（5 文字）、`modelIdentCode`、`securityClassification`、`language` は省略できない。分からなければ聞く
 3. 対象の DM 1 件につき comment DM 1 件。選ばれた指摘を `paragraphs` に 1 件ずつ入れる
-4. まず `write: false` で呼び、`xml` の要点（`commentCode`、`fileName`、`paragraphs`）と `verification` を利用者に見せる
-5. 利用者が確認したら `write: true`。書き込み先は `csdbDirs` の先頭のフォルダー。`writeSkipped`（`no-csdb-dir`、`write-conflict`、`schema-invalid`、`schema-issue-mismatch`）が返ったら、理由を伝えて止まる。`schema-issue-mismatch` は、comment DM の版の XSD が無く検証できていないときで、`allowInvalid` でも書けない（writer 0.14.0 以降）。足りない版を伝える。`overwrite` と `allowInvalid` は、利用者が明示したときだけ使う
-6. 書いた comment DM を reader・verify で確かめるときは、reader 0.7.1・verify 0.6.1 以降なら、起動した後に書いたファイルも次の呼び出しから見える。それより古い版は、書いた直後の comment DM が見つからないことがある。その場合は reader・verify を起動し直す
+4. comment DM の S1000D の版（`issue`）は、利用者が指定したときだけ渡す。省くと、利用者の設定（`S1000D_DEFAULT_ISSUE`、設定ファイルの `defaultIssue`）の版、設定が無ければ Issue 7 で作られる（writer 0.15.0 以降）。対象の DM の版に合わせて勝手に渡さない。詳しくは `references/comment.md` の「comment DM の S1000D の版」
+5. まず `write: false` で呼び、`xml` の要点（`commentCode`、`fileName`、`paragraphs`）と `verification` を利用者に見せる
+6. 利用者が確認したら `write: true`。書き込み先は `csdbDirs` の先頭のフォルダー。`writeSkipped`（`no-csdb-dir`、`write-conflict`、`schema-invalid`、`schema-issue-mismatch`）が返ったら、理由を伝えて止まる。`schema-issue-mismatch` は、comment DM の版の XSD が無く検証できていないときで、`allowInvalid` でも書けない（writer 0.14.0 以降）。足りない版を伝える。`overwrite` と `allowInvalid` は、利用者が明示したときだけ使う
+7. 書いた comment DM を reader・verify で確かめるときは、reader 0.7.1・verify 0.6.1 以降なら、起動した後に書いたファイルも次の呼び出しから見える。それより古い版は、書いた直後の comment DM が見つからないことがある。その場合は reader・verify を起動し直す
 
 ### Phase 7 — Review Report
 

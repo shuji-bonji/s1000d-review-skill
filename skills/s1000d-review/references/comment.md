@@ -69,6 +69,17 @@ SKILL.md の Phase 6 で読む。`s1000d-writer-mcp` の `create_comment` の入
 - `brexDmRef` は省略すると、`specDir` の既定 BREX になる。プロジェクトの comment が従う BREX があれば、利用者に確かめて渡す
 - `yearOfDataIssue`・`issueDate` は省略すると実行環境の今年・今日になる
 
+## comment DM の S1000D の版（`issue`）
+
+comment DM をどの S1000D の版（Issue 7、4.2 など）で作るかは、プロジェクトが決める。Skill は決めない（s1000d-writer-mcp 0.15.0 以降）。
+
+- 利用者が版を指定したときだけ、`issue` に渡す（`"4.2"`。パッチの版は英字まで書く: `"4.1.A"`）
+- 指定が無ければ `issue` を省く。省くと、利用者の設定（環境変数 `S1000D_DEFAULT_ISSUE`、または設定ファイル `~/.config/s1000d-stack/config.json` の `defaultIssue`）の版で作られる。設定も無ければ Issue 7 になる
+- 対象の DM の版（reader の `read_data_module` や `list_data_modules` の `issue`）と、これから作る comment DM の版が違うときは、`write: false` の結果を見せるときに、両方の版を利用者に伝える。対象の DM の版に合わせて `issue` を勝手に渡さない。CSDB には版の違うオブジェクトが同居できる
+- 応答の `_notes` の `issue:` で始まる文に、作った版と、それが引数・設定・組み込みの既定のどれで決まったかが書いてある。報告にその版を書く
+- 設定ファイルや環境変数は、利用者のもの。書き換えない
+- Issue 4.1 より前の版（4.0 系）の comment には `brexDmRef` を書けない。その版で `brexDmRef` を渡すと `input-error` になる
+
 ## 応答の読み方
 
 | 項目 | 意味 |
