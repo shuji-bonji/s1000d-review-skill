@@ -185,7 +185,9 @@ flowchart LR
 
 - `schema: valid` と `brex: passed` は「XSD と、機械で検査できる BREX のルールに誤りが無かった」だけを意味する。S1000D への準拠とは書かない
 - `schema-not-found` と `not-run` は「未検証」と書く
-- `brex: incomplete` は、BREX の連鎖に未解決のものがあるか、評価できないルールがある。確認済みと書かない
+- `brex: incomplete` は、BREX の連鎖に未解決のものがあるか、評価できないルールがあるか、版の違う既定 BREX に照合しなかったかのどれか。確認済みと書かない
+- **`brex.missingIssue` があるとき**（例: `{ "needed": "4.2", "found": ["7"] }`。verify 0.15.0・reader 0.21.0 以降）は、文書か、連鎖の中の BREX が、文書と違う S1000D の版の既定 BREX（`brex.mismatchedDefaultBrex`）を `brexDmRef` で指している。その既定 BREX には照合されていない。「この文書は Issue <needed> だが、BREX の連鎖は Issue <found> の既定 BREX につながっていて、既定 BREX には照合されていない」と書き、指摘の一覧にも 1 件として入れる。どの BREX に従うかはプロジェクトの決定なので、直し方は決めない
+- **`brex.defaultBrexReached` が `false` のとき**は、照合した層の中に S1000D の既定 BREX が無い（連鎖が、自分自身を参照する自作の BREX で終わっている場合など）。`brex: passed` でも、「連鎖の層に照合した。既定 BREX の決まりには照合していない」と書く
 
 ## やらないこと
 

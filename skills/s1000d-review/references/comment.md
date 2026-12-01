@@ -66,7 +66,7 @@ SKILL.md の Phase 6 で読む。`s1000d-writer-mcp` の `create_comment` の入
 ```
 
 - **`csdbDirs` を必ず渡す。** 渡さないと、連番（`seqNumber`）が CSDB を見ずに `00001` になり、既存の comment DM と重なる。`write: true` の書き込み先も `csdbDirs` の先頭になる
-- `brexDmRef` は省略すると、`specDir` の既定 BREX になる。プロジェクトの comment が従う BREX があれば、利用者に確かめて渡す
+- `brexDmRef` は省略すると、`specDir` にある、作る S1000D の版の既定 BREX になる（writer 0.16.0 以降。別の版の既定 BREX は代わりに使われず、無ければ `input-error` になる）。プロジェクトの comment が従う BREX があれば、利用者に確かめて渡す
 - `yearOfDataIssue`・`issueDate` は省略すると実行環境の今年・今日になる
 
 ## comment DM の S1000D の版（`issue`）

@@ -2,6 +2,13 @@
 
 このファイルは [Keep a Changelog](https://keepachangelog.com/ja/1.1.0/) の形式に従います。
 
+## [0.1.5] - 2026-12-01
+
+### 追加
+
+- **既定 BREX に照合していないとき（`verification.brex.missingIssue`・`verification.brex.defaultBrexReached`）の扱い。** s1000d-writer-mcp 0.16.0・s1000d-verify-mcp 0.15.0・s1000d-reader-mcp 0.21.0 以降は、文書と違う S1000D の版の既定 BREX には照合せず、`brex.state` を `incomplete` にして `brex.missingIssue` を返します（[shuji-bonji/s1000d-stack#34](https://github.com/shuji-bonji/s1000d-stack/issues/34)）。連鎖が既定 BREX に届かないときは、`brex.defaultBrexReached` が `false` になります。Skill は、どちらの場合も「BREX は合格」と書かず、利用者に伝えます。`brexDmRef` は書き換えません。
+- `brexDmRef` を省いたときに入る既定 BREX が、作る S1000D の版のものになったこと（writer 0.16.0）を書きました。
+
 ## [0.1.4] - 2026-12-01
 
 ### 追加
