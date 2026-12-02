@@ -2,6 +2,14 @@
 
 このファイルは [Keep a Changelog](https://keepachangelog.com/ja/1.1.0/) の形式に従います。
 
+## [0.1.6] - 2026-12-03
+
+### 追加
+
+- **報告に「照合した BREX」の欄を足しました**（[shuji-bonji/s1000d-stack#40](https://github.com/shuji-bonji/s1000d-stack/issues/40)）。照合した層ごとに、BREX の DMC と、照合に使った発行番号（`verification.brex.layerIssues[]` の `used`）を、いつも書きます。`newerIssue`（もっと新しい版がある）・`requestedNotFound`（`brexDmRef` が指した版が無く、別の版で照合した）・`inWork`（作業中の版で照合した）は `brex.state` に出ないので、当てはまる層があれば必ず書きます。どの BREX のどの発行番号に従うかはプロジェクトの決定なので、`brexDmRef` の書き換えは提案しません。
+- **照合した層のルールを `explain_brex` などで読むときに、`brexIssue` を渡すこと**（s1000d-brex-mcp 0.11.0 以降。[shuji-bonji/s1000d-stack#38](https://github.com/shuji-bonji/s1000d-stack/issues/38)）を書きました。
+- **`brexDmRef` の無い文書の `not-run`（`verification.brex.noBrexDmRef`）の扱い**（[shuji-bonji/s1000d-stack#39](https://github.com/shuji-bonji/s1000d-stack/issues/39)）を書きました。`optional`（ICN メタデータファイル）と `not-in-schema`（S1000D Issue 4.0 系の、データモジュール以外の文書）は誤りではないので、不備として挙げません。
+
 ## [0.1.5] - 2026-12-01
 
 ### 追加

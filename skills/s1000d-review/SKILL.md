@@ -86,7 +86,7 @@ CSDB の中でレビューは comment DM で回る。この Skill は DM を書�
 
 機械で判定できない取り決めは、LLM が本文と照らした所見になる。確からしさは機械の判定より低い。
 
-1. brex-mcp があれば `check_against_brex`（`path`、`csdbDirs`）を呼ぶ。`layers[].manualChecks[]`（`ruleId` と `text`）が、人が確認する取り決めの本文になる。ルールの説明が要るときは `explain_brex`（`kind: "nonContext"`、`context` に DM のスキーマ名、例 `proced`）
+1. brex-mcp があれば `check_against_brex`（`path`、`csdbDirs`）を呼ぶ。`layers[].manualChecks[]`（`ruleId` と `text`）が、人が確認する取り決めの本文になる。ルールの説明が要るときは `explain_brex`（`kind: "nonContext"`、`context` に DM のスキーマ名、例 `proced`）。`layers[]` に `issue`（照合に使った BREX の発行番号。`004-00` の形）があれば、`explain_brex` の `brex` にその層の DMC、`brexIssue` に `issue` を渡す（brex-mcp 0.11.0 以降）。`brexIssue` を省くと、発行番号のいちばん大きい BREX が説明され、照合した BREX と違うことがある
 2. `layers[].violations` が空でなければ、観点 A と同じ扱いの機械の指摘として加える（`explain_brex` で説明できる）
 3. 各 `manualChecks` の取り決めを、Phase 1 で読んだ本文と照らす。照らした結果は次の 3 つのどれかにする。
    - 抵触の疑い: 本文のどこが、どの取り決めに当たりそうか。「確認してください」と書く
@@ -188,6 +188,12 @@ flowchart LR
 - `brex: incomplete` は、BREX の連鎖に未解決のものがあるか、評価できないルールがあるか、版の違う既定 BREX に照合しなかったかのどれか。確認済みと書かない
 - **`brex.missingIssue` があるとき**（例: `{ "needed": "4.2", "found": ["7"] }`。verify 0.15.0・reader 0.21.0 以降）は、文書か、連鎖の中の BREX が、文書と違う S1000D の版の既定 BREX（`brex.mismatchedDefaultBrex`）を `brexDmRef` で指している。その既定 BREX には照合されていない。「この文書は Issue <needed> だが、BREX の連鎖は Issue <found> の既定 BREX につながっていて、既定 BREX には照合されていない」と書き、指摘の一覧にも 1 件として入れる。どの BREX に従うかはプロジェクトの決定なので、直し方は決めない
 - **`brex.defaultBrexReached` が `false` のとき**は、照合した層の中に S1000D の既定 BREX が無い（連鎖が、自分自身を参照する自作の BREX で終わっている場合など）。`brex: passed` でも、「連鎖の層に照合した。既定 BREX の決まりには照合していない」と書く
+- **照合した BREX の発行番号（`brex.layerIssues[]`。verify 0.16.0・reader 0.22.0 以降）を、報告の「照合した BREX」の欄にいつも書く。** 層ごとに、BREX の DMC（`brex`）と照合に使った発行番号（`used`。`004-00` の形）を書く。発行番号は BREX のデータモジュール自身の版で、S1000D の Issue とは別のものである。次の 3 つは `brex.state` に出ない（`passed` のままのことがある）ので、当てはまる層があれば必ず書く
+  - `newerIssue` がある: 「発行番号 <used> の BREX に照合した。CSDB には、もっと新しい <newerIssue> がある。新しい版の決まりに沿っているかは確かめていない」
+  - `requestedNotFound` が `true`: 「`brexDmRef` は発行番号 <requested> を指しているが、その BREX は見つからず、<used> で照合した」
+  - `inWork` が `true`: 「作業中の版（<used>）の BREX に照合した。決まりは発行されておらず、変わり得る」
+- どの BREX のどの発行番号に従うかはプロジェクトの決定なので、`brexDmRef` の書き換えを指摘として挙げない。事実を伝えるだけにする
+- **`brex.state` が `not-run` で、`brex.noBrexDmRef` があるとき**（verify 0.17.0・reader 0.23.0 以降）は、文書に `brexDmRef` が無く、BREX に照合していない。`optional`（ICN メタデータファイル。XSD が `brexDmRef` の省略を認めている）と `not-in-schema`（S1000D Issue 4.0 系の、データモジュール以外の文書。XSD に `brexDmRef` を置く場所が無い）は、誤りではない。「未検証（`brexDmRef` の無い文書）」と書き、指摘として挙げない。`missing` は、XSD が `brexDmRef` を求めている文書である
 
 ## やらないこと
 

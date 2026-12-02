@@ -20,6 +20,7 @@ SKILL.md の Phase 7 で使う。複数の DM をレビューしたときは、�
 |---|---|---|
 | XSD | <valid / invalid / schema-not-found / not-run> | <schema-not-found は「未検証」。`schema.missingIssue` があれば「Issue <needed> の XSD なし（見つかったのは Issue <found>）」と足りない版を書く> |
 | BREX | <passed / violations / incomplete / not-run> | <manualChecks の件数> |
+| 照合した BREX | <層ごとに「<BREX の DMC>（発行番号 <used>）」。照合した層が無ければ「なし」> | <`brex.layerIssues[]` から書く。`newerIssue`（もっと新しい版がある）・`requestedNotFound`（指した版が無く別の版で照合した）・`inWork`（作業中の版で照合した）に当たる層があれば、その旨を必ず書く。`not-run` で `brex.noBrexDmRef` が `optional`・`not-in-schema` なら「`brexDmRef` の無い文書（誤りではない）」と書く> |
 | 参照 | <resolved / unresolved / not-run> | <no-csdb の理由なら「CSDB のフォルダー未指定のため未実施」> |
 | 適用性 | <checked: true / false> | <product を渡したか> |
 
