@@ -60,12 +60,11 @@ SKILL.md の Phase 6 で読む。`s1000d-writer-mcp` の `create_comment` の入
   "modelIdentCode": "<モデル識別コード>",
   "securityClassification": "<利用者が確かめた値>",
   "language": { "languageIsoCode": "en", "countryIsoCode": "US" },
-  "csdbDirs": ["<CSDB のフォルダー>"],
   "write": false
 }
 ```
 
-- **`csdbDirs` を必ず渡す。** 渡さないと、連番（`seqNumber`）が CSDB を見ずに `00001` になり、既存の comment DM と重なる。`write: true` の書き込み先も `csdbDirs` の先頭になる
+- **CSDB を設定しておく**（`S1000D_CSDB_DIR`、または設定ファイルの `csdbDirs`。引数では渡せない）。設定が無いと、連番（`seqNumber`）が CSDB を見ずに `00001` になり、既存の comment DM と重なる。`write: true` の書き込み先も、設定の CSDB の先頭になる
 - `brexDmRef` は省略すると、`specDir` にある、作る S1000D の版の既定 BREX になる（writer 0.16.0 以降。別の版の既定 BREX は代わりに使われず、無ければ `input-error` になる）。プロジェクトの comment が従う BREX があれば、利用者に確かめて渡す
 - `yearOfDataIssue`・`issueDate` は省略すると実行環境の今年・今日になる
 
@@ -86,6 +85,6 @@ comment DM をどの S1000D の版（Issue 7、4.2 など）で作るかは、�
 |---|---|
 | `fileName` / `commentCode` | 作られる名前。`COM-….XML` の規則は仕様書で確認されていない推定（`_notes` に書いてある）。報告でも「推定の名前」と書く |
 | `verification` | comment.xsd と BREX の検証状態。`valid` / `passed` をそのまま準拠と書かない |
-| `fixes[]` | 残った修正。comment DM の `references` が `no-csdb` で未解決のときは、`csdbDirs` の渡し忘れ |
+| `fixes[]` | 残った修正。comment DM の `references` が `no-csdb` で未解決のときは、CSDB が設定されていない |
 | `written` / `writeSkipped` | 書いたファイル／書かなかった理由（`no-csdb-dir`、`write-conflict`、`schema-invalid`、`schema-issue-mismatch`） |
 | `error.code: "input-error"` | `path` の箇所の入力が誤り。直して呼び直す（例: `/originator/address`） |

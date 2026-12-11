@@ -33,7 +33,8 @@ CSDB の中でレビューは comment DM で回る。この Skill は DM を書�
 
 - `/plugin install s1000d-reader-mcp@shuji-bonji`
 - `/plugin install s1000d-verify-mcp@shuji-bonji`
-- 設定ファイル `~/.config/s1000d-stack/config.json` の `specDir`（利用者が入手した S1000D の配布物）と `csdbDirs`（プロジェクトの CSDB）。環境変数が MCP に渡らない環境では、こちらに書く
+- 設定ファイル `~/.config/s1000d-stack/config.json` の `specDir`（利用者が入手した S1000D の配布物）と `csdbDirs`（プロジェクトの CSDB）。CSDB の外のファイル（レビューを頼まれた DM の写しなど）を読ませるなら `inputDirs`（入力の置き場所。読むだけ）も書く。環境変数（`S1000D_CSDB_DIR`・`S1000D_INPUT_DIRS`）が MCP に渡らない環境では、こちらに書く。書いたら MCP を起動し直す
+- CSDB と入力の置き場所は起動時の設定だけで決まる。ツールの引数で `csdbDirs` は渡せない（reader 0.26.0・verify 0.20.0・brex 0.15.0・writer 0.21.0 以降。渡すと `argument-removed`）。`path` は、絶対パスか、入力の置き場所・CSDB を基準にした相対パス（例 `dm/DMC-….XML`）で渡す。どちらの外も `outside-locations` で断られる。設定の外のファイルを読ませるための別の道は探さず、利用者に設定を頼む
 
 ## 手順
 
@@ -42,7 +43,7 @@ CSDB の中でレビューは comment DM で回る。この Skill は DM を書�
 利用者に次を確かめる。分かっていることは聞き直さない。
 
 - 対象: DM の DMC かファイルのパス、またはフォルダー。複数なら Phase 1 の一覧で範囲を決める
-- **CSDB のフォルダー（`csdbDirs`）**: 参照の解決、BREX の連鎖、comment DM の連番に要る。無いと `suggest_fixes` の参照はすべて `no-csdb` の理由で未解決になる。これは DM の指摘ではないので、指摘に数えない。フォルダーが分からなければ Phase 2 の参照は「未実施」と書く
+- **CSDB のフォルダー（設定の `csdbDirs` / `S1000D_CSDB_DIR`）**: 参照の解決、BREX の連鎖、comment DM の連番に要る。設定されていないと `suggest_fixes` の参照はすべて `no-csdb` の理由で未解決になる。これは DM の指摘ではないので、指摘に数えない。設定が無ければ利用者に設定と MCP の起動し直しを頼み、できなければ Phase 2 の参照は「未実施」と書く
 - 製品（`product`）: 適用性まで見るときだけ。属性の id と値は reader の `describe_applicability` で調べる
 - 用語集と書き方の決まりのファイル（`references/style.md` の形式）。無ければ「用語集なし」で進める
 - comment DM にするときの決まり（`commentType`、`commentPriorityCode`、発信者、機密区分）。`references/comment.md`
@@ -59,7 +60,7 @@ CSDB の中でレビューは comment DM で回る。この Skill は DM を書�
 
 ### Phase 2 — 観点 A: 機械で判定できること
 
-`s1000d-verify-mcp: suggest_fixes` を DM 1 件ごとに呼ぶ（`path` か `xml`、`csdbDirs`。適用性を見るなら `product`）。
+`s1000d-verify-mcp: suggest_fixes` を DM 1 件ごとに呼ぶ（`path` か `xml`。適用性を見るなら `product`）。
 
 応答の読み方:
 
@@ -78,7 +79,7 @@ CSDB の中でレビューは comment DM で回る。この Skill は DM を書�
 - `schema-not-found` は「XSD を見つけられなかった」で、合格ではない。`list_schemas` で原因を調べ、`specDir` の設定を伝える
 - **`schema.missingIssue` があるとき**（例: `{ "needed": "4.0", "found": ["7"] }`。verify 0.13.0・reader 0.19.0 以降）は、文書の版（`needed`）の XSD が無く、XSD 検証を行っていない。MCP は別の版の XSD では検証しない（Issue 4.0 の文書が Issue 7 の XSD に通っても、Issue 4.0 に沿っていることは分からない）。**レビューを止め**、文書の版・見つかった XSD の版・足りない版を利用者に伝える。応答の `_notes` の先頭の文に、配布物を置くまでの操作がある。そのまま伝える: [S1000D Downloads](https://users.s1000d.org/) で `needed` の版の配布物を入手する → 「XML Schema Package」の zip を `S1000D_SPEC_DIR` の下に展開する（複数の版を並べて置ける） → verify の `list_schemas` で確かめる。配布物は、この Skill では入手しない（利用条件により再配布できない。入手するのは利用者）。`validate_schema` の `issue` に別の版を渡して通ったことにしない。利用者が置いたら `list_schemas` で確かめ、Phase 2 からやり直す。利用者が「XSD の観点なしで続ける」と言ったときだけ先へ進み、観点 A の XSD は「未検証（Issue <needed> の XSD なし）」と書く
 - `schema.issueNotCompared` があるときは、文書の版と XSD の版を比べられないまま検証している。報告の XSD の欄にそう書く
-- `references.state` が `unresolved` でも、理由が `no-csdb` なら Phase 0 の `csdbDirs` の問題。指摘にしない
+- `references.state` が `unresolved` でも、理由が `no-csdb` なら Phase 0 の CSDB の設定の問題。指摘にしない
 - 仕様書そのものへの `dmRef`（モデル識別コード `S1000D`）は、既定で一覧に出ない。エラーではない
 - 修正の案は、`confidence: exact` なら候補 1 件を「案」として示す。`several` は候補を並べる。`none` と `valueForm` が `range` / `pattern` の候補は、利用者に値を聞く案内にする。この Skill は修正を適用しない（適用は s1000d-publish の `apply_fixes`）
 
@@ -86,7 +87,7 @@ CSDB の中でレビューは comment DM で回る。この Skill は DM を書�
 
 機械で判定できない取り決めは、LLM が本文と照らした所見になる。確からしさは機械の判定より低い。
 
-1. brex-mcp があれば `check_against_brex`（`path`、`csdbDirs`）を呼ぶ。`layers[].manualChecks[]`（`ruleId` と `text`）が、人が確認する取り決めの本文になる。ルールの説明が要るときは `explain_brex`（`kind: "nonContext"`、`context` に DM のスキーマ名、例 `proced`）。`layers[]` に `issue`（照合に使った BREX の発行番号。`004-00` の形）があれば、`explain_brex` の `brex` にその層の DMC、`brexIssue` に `issue` を渡す（brex-mcp 0.11.0 以降）。`brexIssue` を省くと、発行番号のいちばん大きい BREX が説明され、照合した BREX と違うことがある
+1. brex-mcp があれば `check_against_brex`（`path`）を呼ぶ。`layers[].manualChecks[]`（`ruleId` と `text`）が、人が確認する取り決めの本文になる。ルールの説明が要るときは `explain_brex`（`kind: "nonContext"`、`context` に DM のスキーマ名、例 `proced`）。`layers[]` に `issue`（照合に使った BREX の発行番号。`004-00` の形）があれば、`explain_brex` の `brex` にその層の DMC、`brexIssue` に `issue` を渡す（brex-mcp 0.11.0 以降）。`brexIssue` を省くと、発行番号のいちばん大きい BREX が説明され、照合した BREX と違うことがある
 2. `layers[].violations` が空でなければ、観点 A と同じ扱いの機械の指摘として加える（`explain_brex` で説明できる）
 3. 各 `manualChecks` の取り決めを、Phase 1 で読んだ本文と照らす。照らした結果は次の 3 つのどれかにする。
    - 抵触の疑い: 本文のどこが、どの取り決めに当たりそうか。「確認してください」と書く
@@ -126,7 +127,7 @@ CSDB の中でレビューは comment DM で回る。この Skill は DM を書�
 3. 対象の DM 1 件につき comment DM 1 件。選ばれた指摘を `paragraphs` に 1 件ずつ入れる
 4. comment DM の S1000D の版（`issue`）は、利用者が指定したときだけ渡す。省くと、利用者の設定（`S1000D_DEFAULT_ISSUE`、設定ファイルの `defaultIssue`）の版、設定が無ければ Issue 7 で作られる（writer 0.15.0 以降）。対象の DM の版に合わせて勝手に渡さない。詳しくは `references/comment.md` の「comment DM の S1000D の版」
 5. まず `write: false` で呼び、`xml` の要点（`commentCode`、`fileName`、`paragraphs`）と `verification` を利用者に見せる
-6. 利用者が確認したら `write: true`。書き込み先は `csdbDirs` の先頭のフォルダー。`writeSkipped`（`no-csdb-dir`、`write-conflict`、`schema-invalid`、`schema-issue-mismatch`）が返ったら、理由を伝えて止まる。`schema-issue-mismatch` は、comment DM の版の XSD が無く検証できていないときで、`allowInvalid` でも書けない（writer 0.14.0 以降）。足りない版を伝える。`overwrite` と `allowInvalid` は、利用者が明示したときだけ使う
+6. 利用者が確認したら `write: true`。書き込み先は設定の CSDB（`csdbDirs` / `S1000D_CSDB_DIR`）の先頭のフォルダー。`writeSkipped`（`no-csdb-dir`、`write-conflict`、`schema-invalid`、`schema-issue-mismatch`）が返ったら、理由を伝えて止まる。`schema-issue-mismatch` は、comment DM の版の XSD が無く検証できていないときで、`allowInvalid` でも書けない（writer 0.14.0 以降）。足りない版を伝える。`overwrite` と `allowInvalid` は、利用者が明示したときだけ使う
 7. 書いた comment DM を reader・verify で確かめるときは、reader 0.7.1・verify 0.6.1 以降なら、起動した後に書いたファイルも次の呼び出しから見える。それより古い版は、書いた直後の comment DM が見つからないことがある。その場合は reader・verify を起動し直す
 
 ### Phase 7 — Review Report
@@ -151,7 +152,7 @@ flowchart LR
 
 | 場面 | 判断 |
 |---|---|
-| `suggest_fixes` の `fixes[]` がすべて `no-csdb`（`No CSDB folders were given to search`）で `confidence: none` | DM の指摘ではない。`csdbDirs` が渡っていない。Phase 0 に戻って聞く。聞けなければ参照は「未実施」と書き、指摘の件数に数えない |
+| `suggest_fixes` の `fixes[]` がすべて `no-csdb`（`No CSDB folders were given to search`）で `confidence: none` | DM の指摘ではない。CSDB が設定されていない。Phase 0 に戻って設定を頼む。聞けなければ参照は「未実施」と書き、指摘の件数に数えない |
 | `schema.state` が `schema-not-found` で、`schema.missingIssue` がある | 文書の版の XSD が無い。レビューを止め、足りない版と配布物を置くまでの操作を伝える（Phase 2 の「扱い」） |
 | `schema.state` が `valid`、`brex.state` が `passed`、指摘が 0 件 | 「機械で判定できる範囲に指摘なし」と書く。「問題なし」「準拠」とは書かない。観点 B と C は別に行う |
 | `brex.manualChecks` の件数が 0 でない | 観点 B を行う。件数だけ書いて終わらない（brex-mcp が無いときを除く） |
@@ -163,7 +164,7 @@ flowchart LR
 
 ## 応答の例（読み方の確認用）
 
-手順 DM を `csdbDirs` なしで `suggest_fixes` に通すと、次のような応答になる（項目を抜粋）。
+CSDB を設定していない状態で、手順 DM を `xml` で `suggest_fixes` に通すと、次のような応答になる（項目を抜粋）。
 
 ```json
 {

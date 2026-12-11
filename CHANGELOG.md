@@ -2,6 +2,12 @@
 
 このファイルは [Keep a Changelog](https://keepachangelog.com/ja/1.1.0/) の形式に従います。
 
+## [0.1.7] - 2026-12-12
+
+### 変更
+
+- **CSDB・入力の置き場所・レポートの出力先を、起動時の設定として扱うように書き換えました。** s1000d-reader-mcp 0.26.0・s1000d-verify-mcp 0.20.0・s1000d-brex-mcp 0.15.0・s1000d-writer-mcp 0.21.0 で、ツールの引数 `csdbDirs` が廃止されました（渡すと `argument-removed`）。手順と例から `csdbDirs` の引数を取り除き、CSDB は `S1000D_CSDB_DIR`（設定ファイルの `csdbDirs`）、CSDB の外の材料は入力の置き場所 `S1000D_INPUT_DIRS`（設定ファイルの `inputDirs`。読むだけ）で設定し、MCP を起動し直すよう案内します。`path` は絶対パスか、入力の置き場所・CSDB を基準にした相対パスで渡します。設定の外は `outside-locations`、未設定は `locations-not-set` で断られます。設定の外を読ませる別の道は探さず、利用者に設定を頼みます。
+
 ## [0.1.6] - 2026-12-03
 
 ### 追加
