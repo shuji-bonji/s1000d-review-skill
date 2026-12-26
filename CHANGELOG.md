@@ -2,6 +2,14 @@
 
 このファイルは [Keep a Changelog](https://keepachangelog.com/ja/1.1.0/) の形式に従います。
 
+## [0.1.9] - 2026-12-27
+
+### 変更
+
+- **仕様書の引き方（`references/spec.md`）を、s1000d-spec-mcp 0.2.0 以降の応答に合わせました。** 0.2.0 以降は、章の最初のページの一覧に無い小見出し（`Chap 3.9.5.1, Para 2.1.1.2` のような番号）も番号で返し、見出しの無い番号には上位の Para を返します。応答の `requestedPara` があるときは、返ったのが頼んだ番号の Para ではないことを報告に書き、`citation` を頼んだ番号に書き換えません。`notInToc`・`tocTitle`・`tocNumber` の意味と、Issue 4.0 と 4.0.1 を別の版として扱うことも書きました。
+- s1000d-spec-mcp 0.1.0 で `/para` の not-found が返ったときに、Para の一覧にある上位の Para を読むことを書きました。
+- s1000d-spec-mcp は未公開のままで、任意です。最低版（0.1.0）と `dependencies` は変えていません。
+
 ## [0.1.8] - 2026-12-26
 
 ### 追加

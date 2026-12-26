@@ -18,14 +18,29 @@ SKILL.md の「仕様書の根拠を引く」で使う。s1000d-spec-mcp は、�
 
 1. **版を決める。** `issue` には、対象の DM の S1000D の版（`verification.target.issue`。例 `"4.2"`）を渡す。章番号と Para、文面は版によって違うので、別の版で代えない
 2. **`get_section` を呼ぶ。** `{ "issue": "4.2", "chapter": "3.9.5.1", "para": "2.1.2", "limit": 3000 }`。`chapter` は `Chap 3.9.5.1` の形でもよい
-3. **応答を読む。** `text`（本文）、`citation`（例 `S1000D Issue 4.2, Chap 3.9.5.1, Para 2.1.2, p.<ページ>`）、`pages`。`nextOffset` があれば本文は途中まで。続きを読む前に、下の「長い Para を読むとき」を見る
+3. **応答を読む。** `text`（本文）、`citation`（例 `S1000D Issue 4.2, Chap 3.9.5.1, Para 2.1.2, p.<ページ>`）、`pages`。`nextOffset` があれば本文は途中まで。続きを読む前に、下の「長い Para を読むとき」を見る。応答に `requestedPara` があれば、返ったのは頼んだ番号の Para ではない。下の「頼んだ番号と違う Para が返ったとき」を見る
 4. **断られたとき**（`{"error": {"code", "path", "detail"}}`）は、`path` で分ける
 
 | `error.path` | 意味 | 扱い |
 |---|---|---|
 | `/issue` | 仕様書のフォルダーが設定されていない、またはその版の仕様書が無い。`detail` に、ある版が並ぶ | 別の版で引き直さない。「未確認（Issue <版> の仕様書なし）」と書く。利用者が尋ねたときは、`detail` の設定の方法をそのまま伝える |
 | `/chapter` | その版に、その章が無い。`detail` に近い章が並ぶ | 版が違う番地の可能性がある。BREX の発行元の版と DM の版を利用者に伝え、「未確認（Issue <版> に Chap <番号> なし）」と書く |
-| `/para` | その章に、その Para が無い、または見出しの位置が決まらなかった | `get_structure`（`issue` と `chapter`）で Para の一覧と `unresolvedParas` を見る。`unresolvedParas` にあれば、`get_section` を `para` なしで呼び、章の本文から読む |
+| `/para` | その章に、その Para も、その上位の Para も無い、または見出しの位置が決まらなかった | `get_structure`（`issue` と `chapter`）で Para の一覧と `unresolvedParas` を見る。`unresolvedParas` にあれば、`get_section` を `para` なしで呼び、章の本文から読む。一覧に、番地より上位の Para（番地が `2.1.1.2` なら `2.1.1`）があれば、その Para を読む（s1000d-spec-mcp 0.1.0 は、章の最初のページの一覧に無い小見出しを番号で引けず、ここに来る）。どちらでもなければ「未確認（Issue <版> の Chap <番号> に Para <番号> なし）」と書く |
+
+## 頼んだ番号と違う Para が返ったとき
+
+s1000d-spec-mcp 0.2.0 以降は、章の最初のページの一覧に無い小見出し（`Chap 3.9.5.1, Para 2.1.1.2` のような、一覧より深い階層の番号）も、本文に見出しがあれば番号で返す。見出しが無い番号を渡したときは、断らずに、上位の Para（`2.1.1.2` に対する `2.1.1`、それも無ければ `2.1`）を返す。応答の次の項目で見分ける。
+
+| 応答 | 意味 | 扱い |
+|---|---|---|
+| `requestedPara` が無い | 頼んだ番号の Para が返った | そのまま読む。`citation` を使う |
+| `requestedPara.para` があり、`requestedPara.page` もある | 返ったのは上位の Para（応答の `para`）。その本文の中に、頼んだ番号で始まる行があり、そのページが `requestedPara.page` | 上位の Para の本文から、そのページの箇所を読む。報告は、応答の `citation`（上位の Para）に「（Para <頼んだ番号> の行は p.<`requestedPara.page`>）」を添える |
+| `requestedPara.para` があり、`requestedPara.page` が無い | 返ったのは上位の Para。頼んだ番号で始まる行は、その本文に無い | 番地が別の版のものか、その Para が無い可能性がある。上位の Para を読んでも、頼んだ番号の Para を確かめたとは書かない。「Para <頼んだ番号> は Issue <版> の Chap <番号> に見つからず、上位の Para <番号> を読んだ」と書く |
+
+- **`citation` を書き換えない。** 応答の `citation` は返った Para のもの。頼んだ番号に置き換えて書かない
+- `get_structure` の Para と、`get_section` の `subParas` に付く `notInToc: true` は、章の最初のページの一覧に無く、本文の見出しから足した Para であることを示す。番号で読める。扱いは他の Para と同じ
+- `get_structure` の Para の `tocTitle`・`tocNumber` は、章の一覧に書かれた題名・番号が、本文の見出しと違うことを示す（Issue 4.0・4.1 にある）。サーバーは本文の見出しに従っている。どちらが正しいかを判断せず、利用者に伝えるときは両方を示す
+- Issue 4.0 と 4.0.1（正誤表を反映した版）は別の版である。DM の版が `4.0` のときに `4.0.1` で引き直さない。両方があるとき、応答の `_notes` に、どちらの版のどのファイルを読んだかが書かれる
 
 ## 長い Para を読むとき
 
@@ -54,6 +69,8 @@ Review Report の「仕様書で確かめた根拠」に、指摘の番号ごと
 |---|---|
 | 引けた | `R-3: S1000D Issue 4.2, Chap 3.9.5.1, Para 2.1.2, p.<ページ>` |
 | 引けた（長い Para で、該当の箇所が別のページ） | `R-3: S1000D Issue 7, Chap 3.9.5.1, Para 2.2, p.418（該当の箇所は p.420〜421）` |
+| 上位の Para が返った（頼んだ番号の行がある） | `R-3: S1000D Issue 4.2, Chap 3.9.5.1, Para 2.1, p.<ページ>（Para 2.1.4 の行は p.<ページ>）` |
+| 上位の Para が返った（頼んだ番号の行が無い） | R-3: Para 2.1.4 は Issue 4.2 の Chap 3.9.5.1 に見つからず、上位の Para 2.1 を読んだ（`S1000D Issue 4.2, Chap 3.9.5.1, Para 2.1, p.<ページ>`） |
 | MCP が無い | 仕様書の原文は未確認（ツール未接続） |
 | その版の仕様書が無い | R-3: 未確認（Issue 4.2 の仕様書なし） |
 | 番地が応答に無い | R-3: 番地なし（応答に章・Para の記載なし） |
