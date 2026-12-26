@@ -55,6 +55,7 @@ Before quoting body text, the Skill shows the `securityClassification` of the DM
 | [@shuji-bonji/s1000d-verify-mcp](https://www.npmjs.com/package/@shuji-bonji/s1000d-verify-mcp) | Yes | `suggest_fixes` | 0.6.1 |
 | [@shuji-bonji/s1000d-brex-mcp](https://www.npmjs.com/package/@shuji-bonji/s1000d-brex-mcp) | No | `check_against_brex` (`manualChecks`), `explain_brex` | 0.4.0 |
 | [@shuji-bonji/s1000d-writer-mcp](https://www.npmjs.com/package/@shuji-bonji/s1000d-writer-mcp) | No | `create_comment`. Without it, the findings are returned as text only | 0.1.1 |
+| s1000d-spec-mcp (not published) | No | `get_section`. Reads the chapter and paragraph of the specification that a finding cites. Without it, the report says the wording of the specification was not checked (tool not connected) | 0.1.0 |
 
 `s1000d-reader-mcp` and `s1000d-verify-mcp` are listed in `dependencies` of `plugin.json`, so installing the Skill installs them too.
 

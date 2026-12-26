@@ -55,6 +55,7 @@ flowchart LR
 | [@shuji-bonji/s1000d-verify-mcp](https://www.npmjs.com/package/@shuji-bonji/s1000d-verify-mcp) | 必須 | `suggest_fixes` | 0.6.1 |
 | [@shuji-bonji/s1000d-brex-mcp](https://www.npmjs.com/package/@shuji-bonji/s1000d-brex-mcp) | 任意 | `check_against_brex`（`manualChecks`）、`explain_brex` | 0.4.0 |
 | [@shuji-bonji/s1000d-writer-mcp](https://www.npmjs.com/package/@shuji-bonji/s1000d-writer-mcp) | 任意 | `create_comment`。無ければ指摘を文章で返すだけです | 0.1.1 |
+| s1000d-spec-mcp（未公開） | 任意 | `get_section`。指摘の根拠が挙げる仕様書の章・Para を原文で確かめます。無ければ、報告に「仕様書の原文は未確認（ツール未接続）」と書きます | 0.1.0 |
 
 `s1000d-reader-mcp` と `s1000d-verify-mcp` は `plugin.json` の `dependencies` に入っているので、Skill を入れると一緒に入ります。
 
